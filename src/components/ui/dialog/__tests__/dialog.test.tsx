@@ -1,7 +1,7 @@
 import * as React from 'react';
 
-import { Button } from '@/components/ui/button';
 import { useDisclosure } from '@/hooks/use-disclosure';
+import { Button } from '@/components/ui/button';
 import { rtlRender, screen, userEvent, waitFor } from '@/testing/test-utils';
 
 import {
@@ -61,6 +61,17 @@ test('should handle basic dialog flow', async () => {
   expect(await screen.findByText(titleText)).toBeInTheDocument();
 
   await userEvent.click(screen.getByRole('button', { name: cancelButtonText }));
+
+  await waitFor(() =>
+    expect(screen.queryByText(titleText)).not.toBeInTheDocument(),
+  );
+
+  await userEvent.click(screen.getByRole('button', { name: openButtonText }));
+  expect(await screen.findByText(titleText)).toBeInTheDocument();
+
+  const closeBtn = screen.getByRole('button', { name: 'Close' });
+  expect(closeBtn).not.toHaveClass('absolute');
+  await userEvent.click(closeBtn);
 
   await waitFor(() =>
     expect(screen.queryByText(titleText)).not.toBeInTheDocument(),

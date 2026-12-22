@@ -1,7 +1,21 @@
+import { env } from './env';
+
 export const paths = {
+  upload: {
+    image: '/internal/image',
+    document: '/internal/document',
+    content: (kind: 'image' | 'document', id: string, download = false) =>
+      `${env.API_URL}/internal/${kind}/${encodeURIComponent(id)}/content${download ? '?download=true' : ''}`,
+  },
+
   home: {
     path: '/',
     getHref: () => '/',
+  },
+
+  forbidden: {
+    path: '/403',
+    getHref: () => '/403',
   },
 
   auth: {

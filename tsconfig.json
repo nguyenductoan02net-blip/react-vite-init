@@ -16,7 +16,6 @@
     "jsx": "react-jsx",
     "types": ["vite/client", "vitest/globals"],
     "isolatedModules": true,
-    "baseUrl": ".",
     "paths": {
       "@/*": ["./src/*"]
     }

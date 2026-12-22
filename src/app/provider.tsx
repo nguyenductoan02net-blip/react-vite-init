@@ -5,9 +5,11 @@ import { ErrorBoundary } from 'react-error-boundary';
 import { HelmetProvider } from 'react-helmet-async';
 
 import { MainErrorFallback } from '@/components/errors/main';
+import { SettingsInitializer } from '@/components/layouts/settings';
 import { Notifications } from '@/components/ui/notifications';
 import { Spinner } from '@/components/ui/spinner';
 import { AuthLoader } from '@/lib/auth';
+import { LocaleProvider } from '@/lib/i18n';
 import { queryConfig } from '@/lib/react-query';
 
 type AppProviderProps = {
@@ -30,23 +32,26 @@ export const AppProvider = ({ children }: AppProviderProps) => {
         </div>
       }
     >
-      <ErrorBoundary FallbackComponent={MainErrorFallback}>
-        <HelmetProvider>
-          <QueryClientProvider client={queryClient}>
-            {import.meta.env.DEV && <ReactQueryDevtools />}
-            <Notifications />
-            <AuthLoader
-              renderLoading={() => (
-                <div className="flex h-screen w-screen items-center justify-center">
-                  <Spinner size="xl" />
-                </div>
-              )}
-            >
-              {children}
-            </AuthLoader>
-          </QueryClientProvider>
-        </HelmetProvider>
-      </ErrorBoundary>
+      <LocaleProvider>
+        <SettingsInitializer />
+        <ErrorBoundary FallbackComponent={MainErrorFallback}>
+          <HelmetProvider>
+            <QueryClientProvider client={queryClient}>
+              {import.meta.env.DEV && <ReactQueryDevtools />}
+              <Notifications />
+              <AuthLoader
+                renderLoading={() => (
+                  <div className="flex h-screen w-screen items-center justify-center">
+                    <Spinner size="xl" />
+                  </div>
+                )}
+              >
+                {children}
+              </AuthLoader>
+            </QueryClientProvider>
+          </HelmetProvider>
+        </ErrorBoundary>
+      </LocaleProvider>
     </React.Suspense>
   );
 };

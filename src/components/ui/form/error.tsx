@@ -1,17 +1,25 @@
+import { isTranslationKey, useI18n } from '@/lib/i18n';
+
 export type ErrorProps = {
   errorMessage?: string | null;
 };
 
 export const Error = ({ errorMessage }: ErrorProps) => {
+  const { t } = useI18n();
+
   if (!errorMessage) return null;
+
+  const displayMessage = isTranslationKey(errorMessage)
+    ? t(errorMessage)
+    : errorMessage;
 
   return (
     <div
       role="alert"
-      aria-label={errorMessage}
-      className="text-sm font-semibold text-red-500"
+      aria-label={displayMessage}
+      className="pt-1 text-xs font-medium text-destructive"
     >
-      {errorMessage}
+      {displayMessage}
     </div>
   );
 };

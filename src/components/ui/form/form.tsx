@@ -1,6 +1,3 @@
-import { zodResolver } from '@hookform/resolvers/zod';
-import * as LabelPrimitive from '@radix-ui/react-label';
-import { Slot } from '@radix-ui/react-slot';
 import * as React from 'react';
 import {
   Controller,
@@ -8,15 +5,21 @@ import {
   FieldPath,
   FieldValues,
   FormProvider,
+  Resolver,
   SubmitHandler,
-  UseFormProps,
-  UseFormReturn,
   useForm,
   useFormContext,
+  UseFormProps,
+  UseFormReturn,
 } from 'react-hook-form';
-import { ZodType, z } from 'zod';
+
+import { zodResolver } from '@hookform/resolvers/zod';
+import * as LabelPrimitive from '@radix-ui/react-label';
+import { Slot } from '@radix-ui/react-slot';
+import { z, ZodType } from 'zod';
 
 import { cn } from '@/utils/cn';
+import { useFormInvalidHandler } from '@/hooks/use-form-invalid-handler';
 
 import { Label } from './label';
 
@@ -170,32 +173,47 @@ const FormMessage = React.forwardRef<
 });
 FormMessage.displayName = 'FormMessage';
 
-type FormProps<TFormValues extends FieldValues, Schema> = {
-  onSubmit: SubmitHandler<TFormValues>;
+type FormInput<Schema extends ZodType> =
+  z.input<Schema> extends FieldValues ? z.input<Schema> : FieldValues;
+
+type FormOutput<Schema extends ZodType> =
+  z.output<Schema> extends FieldValues ? z.output<Schema> : FieldValues;
+
+type FormProps<Schema extends ZodType> = {
+  onSubmit: SubmitHandler<FormOutput<Schema>>;
   schema: Schema;
   className?: string;
-  children: (methods: UseFormReturn<TFormValues>) => React.ReactNode;
-  options?: UseFormProps<TFormValues>;
+  children: (
+    methods: UseFormReturn<FormInput<Schema>, any, FormOutput<Schema>>,
+  ) => React.ReactNode;
+  options?: UseFormProps<FormInput<Schema>, any, FormOutput<Schema>>;
   id?: string;
 };
 
-const Form = <
-  Schema extends ZodType<any, any, any>,
-  TFormValues extends FieldValues = z.infer<Schema>,
->({
+const Form = <Schema extends ZodType>({
   onSubmit,
   children,
   className,
   options,
   id,
   schema,
-}: FormProps<TFormValues, Schema>) => {
-  const form = useForm({ ...options, resolver: zodResolver(schema) });
+}: FormProps<Schema>) => {
+  const resolver = zodResolver(schema as any) as unknown as Resolver<
+    FormInput<Schema>,
+    any,
+    FormOutput<Schema>
+  >;
+  const form = useForm<FormInput<Schema>, any, FormOutput<Schema>>({
+    ...options,
+    resolver,
+  });
+  const handleFormInvalid = useFormInvalidHandler();
   return (
     <FormProvider {...form}>
       <form
+        noValidate
         className={cn('space-y-6', className)}
-        onSubmit={form.handleSubmit(onSubmit)}
+        onSubmit={form.handleSubmit(onSubmit, handleFormInvalid)}
         id={id}
       >
         {children(form)}
@@ -205,8 +223,13 @@ const Form = <
 };
 
 export {
-  Form, FormControl,
-  FormDescription, FormField, FormItem,
-  FormLabel, FormMessage, FormProvider, useFormField
+  Form,
+  FormControl,
+  FormDescription,
+  FormField,
+  FormItem,
+  FormLabel,
+  FormMessage,
+  FormProvider,
+  useFormField,
 };
-

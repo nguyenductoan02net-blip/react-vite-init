@@ -17,6 +17,27 @@ export type Meta = {
   totalPages: number;
 };
 
+export interface PaginationMeta {
+  page?: number;
+  limit?: number;
+  total?: number;
+  total_pages?: number;
+  next_cursor?: string | null;
+  has_more?: boolean;
+}
+
+export interface ApiResponse<T = unknown> {
+  success: boolean;
+  status_code: number;
+  data: T;
+  message?: string;
+  metadata?: PaginationMeta;
+}
+
+export type PaginatedApiResponse<T> = ApiResponse<T[]> & {
+  metadata: PaginationMeta;
+};
+
 export type User = Entity<{
   firstName: string;
   lastName: string;

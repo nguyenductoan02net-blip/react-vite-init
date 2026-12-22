@@ -5,7 +5,7 @@ import {
 } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import Cookies from 'js-cookie';
-import { RouterProvider, createMemoryRouter } from 'react-router';
+import { createMemoryRouter, RouterProvider } from 'react-router';
 
 import { AppProvider } from '@/app/provider';
 
@@ -13,25 +13,21 @@ import {
   createDiscussion as generateDiscussion,
   createUser as generateUser,
 } from './data-generators';
-import { db } from './mocks/db';
-import { AUTH_COOKIE, authenticate, hash } from './mocks/utils';
 
-export const createUser = async (userProperties?: any) => {
-  const user = generateUser(userProperties) as any;
-  await db.user.create({ ...user, password: hash(user.password) });
-  return user;
+export const createUser = async (userProperties?: Record<string, unknown>) => {
+  return generateUser(userProperties);
 };
 
-export const createDiscussion = async (discussionProperties?: any) => {
-  const discussion = generateDiscussion(discussionProperties);
-  const res = await db.discussion.create(discussion);
-  return res;
+export const createDiscussion = async (
+  discussionProperties?: Record<string, unknown>,
+) => {
+  return generateDiscussion(discussionProperties);
 };
 
-export const loginAsUser = async (user: any) => {
-  const authUser = await authenticate(user);
-  Cookies.set(AUTH_COOKIE, authUser.jwt);
-  return authUser;
+export const loginAsUser = async (user: Record<string, unknown>) => {
+  const jwt = 'mock-jwt-token';
+  Cookies.set('bulletproof_react_app_token', jwt);
+  return { jwt, user };
 };
 
 export const waitForLoadingToFinish = () =>
@@ -43,7 +39,7 @@ export const waitForLoadingToFinish = () =>
     { timeout: 4000 },
   );
 
-const initializeUser = async (user: any) => {
+const initializeUser = async (user?: Record<string, unknown> | null) => {
   if (typeof user === 'undefined') {
     const newUser = await createUser();
     return loginAsUser(newUser);
@@ -55,16 +51,25 @@ const initializeUser = async (user: any) => {
 };
 
 export const renderApp = async (
-  ui: any,
-  { user, url = '/', path = '/', ...renderOptions }: Record<string, any> = {},
+  ui: React.ReactElement,
+  {
+    user,
+    url = '/',
+    path = '/',
+    ...renderOptions
+  }: {
+    user?: Record<string, unknown> | null;
+    url?: string;
+    path?: string;
+    [key: string]: unknown;
+  } = {},
 ) => {
-  // if you want to render the app unauthenticated then pass "null" as the user
   const initializedUser = await initializeUser(user);
 
   const router = createMemoryRouter(
     [
       {
-        path: path,
+        path,
         element: ui,
       },
     ],
@@ -94,4 +99,4 @@ export const renderApp = async (
 };
 
 export * from '@testing-library/react';
-export { userEvent, rtlRender };
+export { rtlRender, userEvent };
